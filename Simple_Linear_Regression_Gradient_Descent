@@ -1,0 +1,74 @@
+import numpy as np
+
+# Implementing the cost function
+
+def cost(X,y, theta):
+    m=len(y)
+    predictions = X.dot(theta)
+    cost = (1/m) * np.sum(np.square(predictions - y))
+    return cost
+
+def gradient_descent(X, y, theta, alpha, iterations):
+    m = len(y)
+    cost_history = np.zeros(iterations)
+    theta_history = np.zeros((iterations,2))
+
+    for i in range(iterations):
+        predictions = X.dot(theta)
+        theta = theta - alpha * (1/m) * (X.T @ (predictions - y))
+        theta_history[i,:] = theta.T
+        cost_history[i] = cost(X,y,theta)
+
+    return theta, cost_history, theta_history
+
+## Testing the code for a simple linear regression model
+
+X = 2 * np.random.rand(100, 1) ## generates number from uniform distribution
+
+## Reason : ensures x values are spread evenly across a range
+
+y = 4 + 3 * X + np.random.randn(100,1) ## generates errors from normal distribution
+
+## y is a function (4 + 3x) + noise
+
+lr = 0.01
+n_iter = 1000
+theta  =  np.random.randn(2,1)
+
+## theta values are generated using normal distribution as it generate small values centered around 0 
+# which help gradient descent converge faster and avoids bias in model
+
+X_b = np.c_[np.ones((len(X),1)),X] ## adding intercept term in X
+
+theta, cost_history, theta_history = gradient_descent(X_b, y, theta, lr, n_iter) ## gradient descent
+
+import matplotlib.pyplot as plt
+from mpl_toolkits.mplot3d import Axes3D
+
+# Create a grid of theta0 and theta1 values
+theta0_vals = np.linspace(-10, 10, 100)
+theta1_vals = np.linspace(-1, 5, 100)
+
+J_vals = np.zeros((len(theta0_vals), len(theta1_vals))) ## stores the cost for each combination of theta0 and theta1.
+
+# Compute cost for each combination of theta0 and theta1
+for i, t0 in enumerate(theta0_vals):
+    for j, t1 in enumerate(theta1_vals):
+        t = np.array([[t0], [t1]])    ## theta value
+        J_vals[i, j] = cost(X_b, y, t) ## corresponding cost for that theta value
+
+theta0_vals, theta1_vals = np.meshgrid(theta0_vals, theta1_vals) ## converts in 2D
+
+# 3D Surface plot
+fig = plt.figure(figsize=(10,7))
+ax = fig.add_subplot(111, projection='3d')
+ax.plot_surface(theta0_vals, theta1_vals, J_vals.T, cmap='viridis', alpha=0.8)
+ax.set_xlabel('Theta 0')
+ax.set_ylabel('Theta 1')
+ax.set_zlabel('Cost')
+ax.set_title('Cost Function Surface')
+
+# Plot the path of gradient descent
+ax.plot(theta_history[:,0], theta_history[:,1], cost_history, color='r', marker='o', markersize=3, label='Gradient Descent Path')
+ax.legend()
+plt.show()
