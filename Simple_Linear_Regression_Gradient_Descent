@@ -17,7 +17,7 @@ def gradient_descent(X, y, theta, alpha, iterations):
         predictions = X.dot(theta)
         theta = theta - alpha * (1/m) * (X.T @ (predictions - y))
         theta_history[i,:] = theta.T
-        cost_history[i] = cost(X,y,theta)
+        cost_history[i] = cost(X,y,theta) 
 
     return theta, cost_history, theta_history
 
